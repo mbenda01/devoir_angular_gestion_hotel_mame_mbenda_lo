@@ -1,0 +1,55 @@
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-body">
+    <h5 class="card-title mb-3">
+      <i class="bi bi-funnel"></i> Filtres de recherche
+    </h5>
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label for="filtreClient" class="form-label">Nom du client</label>
+        <input
+          type="text"
+          class="form-control"
+          id="filtreClient"
+          [(ngModel)]="filtres.clientNom"
+          (ngModelChange)="onFiltreChange()"
+          placeholder="Rechercher par nom ou prénom">
+      </div>
+
+      <div class="col-md-3">
+        <label for="filtreChambre" class="form-label">Numéro de chambre</label>
+        <input
+          type="text"
+          class="form-control"
+          id="filtreChambre"
+          [(ngModel)]="filtres.chambreNumero"
+          (ngModelChange)="onFiltreChange()"
+          placeholder="Ex: 101, CH001">
+      </div>
+
+      <div class="col-md-3">
+        <label for="filtreStatut" class="form-label">Statut</label>
+        <select
+          class="form-select"
+          id="filtreStatut"
+          [(ngModel)]="filtres.statut"
+          (ngModelChange)="onFiltreChange()">
+          <option value="">Tous les statuts</option>
+          @for (statut of statutOptions; track statut) {
+            @if (statut !== '') {
+              <option [value]="statut">{{ statut }}</option>
+            }
+          }
+        </select>
+      </div>
+
+      <div class="col-md-2 d-flex align-items-end">
+        <button
+          type="button"
+          class="btn btn-secondary w-100"
+          (click)="resetFiltres()">
+          <i class="bi bi-x-circle"></i> Réinitialiser
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,111 @@
+@if (isVisible && reservation) {
+  <div class="modal-backdrop fade show" (click)="onClose()"></div>
+  <div class="modal fade show d-block" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+      <div class="modal-content border-0 shadow-lg">
+
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title">
+            <i class="bi bi-calendar-check"></i> Détails de la Réservation #{{ reservation.id }}
+          </h5>
+          <button
+            type="button"
+            class="btn-close btn-close-white"
+            (click)="onClose()"
+            aria-label="Fermer">
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <div class="mb-4 text-center">
+            <span [class]="getStatutClass()" style="font-size: 1.1rem; padding: 0.5rem 1.5rem;">
+              <i [class]="'bi ' + getStatutIcon()"></i> {{ reservation.statut }}
+            </span>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <div class="card h-100 border-primary">
+                <div class="card-header bg-primary text-white">
+                  <i class="bi bi-person-circle"></i> Informations Client
+                </div>
+                <div class="card-body">
+                  <p class="mb-2">
+                    <strong>Nom complet:</strong><br>
+                    {{ reservation.client.prenom }} {{ reservation.client.nom }}
+                  </p>
+                  <p class="mb-0">
+                    <strong>Téléphone:</strong><br>
+                    <i class="bi bi-telephone"></i> {{ reservation.client.telephone }}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <div class="card h-100 border-primary">
+                <div class="card-header bg-primary text-white">
+                  <i class="bi bi-door-closed"></i> Informations Chambre
+                </div>
+                <div class="card-body">
+                  <p class="mb-2">
+                    <strong>Numéro:</strong><br>
+                    {{ reservation.chambre.numero }}
+                  </p>
+                  <p class="mb-0">
+                    <strong>Code:</strong><br>
+                    {{ reservation.chambre.code }}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card border-primary mb-3">
+            <div class="card-header bg-primary text-white">
+              <i class="bi bi-calendar-range"></i> Période de Séjour
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-4">
+                  <p class="mb-2">
+                    <strong>Date de début:</strong><br>
+                    <i class="bi bi-calendar-event"></i> {{ reservation.dateDebut | date: 'dd/MM/yyyy' }}
+                  </p>
+                </div>
+                <div class="col-md-4">
+                  <p class="mb-2">
+                    <strong>Date de fin:</strong><br>
+                    <i class="bi bi-calendar-event"></i> {{ reservation.dateFin | date: 'dd/MM/yyyy' }}
+                  </p>
+                </div>
+                <div class="col-md-4">
+                  <p class="mb-2">
+                    <strong>Durée:</strong><br>
+                    <i class="bi bi-moon"></i> {{ calculateNombreNuits() }} nuit(s)
+                  </p>
+                </div>
+              </div>
+              <div class="mt-2">
+                <p class="mb-0 text-muted">
+                  <small>
+                    <i class="bi bi-clock"></i> Réservation effectuée le:
+                    {{ reservation.dateReservation | date: 'dd/MM/yyyy' }}
+                  </small>
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="onClose()">
+            <i class="bi bi-x-circle"></i> Fermer
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

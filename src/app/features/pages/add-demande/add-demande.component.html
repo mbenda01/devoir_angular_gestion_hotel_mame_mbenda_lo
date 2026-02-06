@@ -1,0 +1,247 @@
+<div class="container-fluid py-4">
+  <div class="mb-4">
+    <h1 class="text-primary">
+      <i class="bi bi-plus-circle"></i> Nouvelle Réservation
+    </h1>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+          <a routerLink="/reservations" class="text-decoration-none">
+            <i class="bi bi-house"></i> Réservations
+          </a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">Nouvelle réservation</li>
+      </ol>
+    </nav>
+  </div>
+
+  <div class="row">
+    <div class="col-lg-8">
+      @if (errorMessage) {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+          <i class="bi bi-exclamation-triangle-fill"></i> {{ errorMessage }}
+          <button type="button" class="btn-close" (click)="errorMessage = ''"></button>
+        </div>
+      }
+
+      @if (successMessage) {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+          <i class="bi bi-check-circle-fill"></i> {{ successMessage }}
+          <button type="button" class="btn-close" (click)="successMessage = ''"></button>
+        </div>
+      }
+
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">
+            <i class="bi bi-calendar-check"></i> Informations de la Réservation
+          </h5>
+        </div>
+        <div class="card-body p-4">
+          <form #reservationForm="ngForm" (ngSubmit)="onSubmitReservation(reservationForm)">
+            <div class="mb-3">
+              <label for="client" class="form-label">
+                <i class="bi bi-person"></i> Client <span class="text-danger">*</span>
+              </label>
+              <div class="input-group">
+                <select
+                  class="form-select"
+                  id="client"
+                  [(ngModel)]="nouvelleReservation.clientId"
+                  name="clientId"
+                  #clientCtrl="ngModel"
+                  required
+                  [disabled]="showNewClientForm"
+                  [class.is-invalid]="clientCtrl.invalid && clientCtrl.touched">
+                  <option value="0">Sélectionner un client</option>
+                  @for (client of clients; track client.id) {
+                    <option [value]="client.id">
+                      {{ client.prenom }} {{ client.nom }} - {{ client.telephone }}
+                    </option>
+                  }
+                </select>
+                <button
+                  type="button"
+                  class="btn btn-outline-primary"
+                  (click)="toggleNewClientForm()">
+                  <i [class]="showNewClientForm ? 'bi bi-x-circle' : 'bi bi-plus-circle'"></i>
+                  {{ showNewClientForm ? 'Annuler' : 'Nouveau' }}
+                </button>
+              </div>
+              @if (clientCtrl.invalid && clientCtrl.touched) {
+                <div class="invalid-feedback d-block">
+                  <i class="bi bi-exclamation-circle"></i> Veuillez sélectionner un client
+                </div>
+              }
+            </div>
+
+            @if (showNewClientForm) {
+              <div class="card bg-light mb-3">
+                <div class="card-body">
+                  <h6 class="card-title">
+                    <i class="bi bi-person-plus"></i> Nouveau Client
+                  </h6>
+                  <form #newClientForm="ngForm" (ngSubmit)="onSubmitNewClient(newClientForm)">
+                    <div class="row">
+                      <div class="col-md-6 mb-3">
+                        <label for="nom" class="form-label">
+                          Nom <span class="text-danger">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          class="form-control"
+                          id="nom"
+                          [(ngModel)]="nouveauClient.nom"
+                          name="nom"
+                          #nomCtrl="ngModel"
+                          required
+                          [class.is-invalid]="nomCtrl.invalid && nomCtrl.touched">
+                        @if (nomCtrl.invalid && nomCtrl.touched) {
+                          <div class="invalid-feedback">Nom obligatoire</div>
+                        }
+                      </div>
+                      <div class="col-md-6 mb-3">
+                        <label for="prenom" class="form-label">
+                          Prénom <span class="text-danger">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          class="form-control"
+                          id="prenom"
+                          [(ngModel)]="nouveauClient.prenom"
+                          name="prenom"
+                          #prenomCtrl="ngModel"
+                          required
+                          [class.is-invalid]="prenomCtrl.invalid && prenomCtrl.touched">
+                        @if (prenomCtrl.invalid && prenomCtrl.touched) {
+                          <div class="invalid-feedback">Prénom obligatoire</div>
+                        }
+                      </div>
+                    </div>
+                    <div class="mb-3">
+                      <label for="telephone" class="form-label">
+                        Téléphone <span class="text-danger">*</span>
+                      </label>
+                      <input
+                        type="tel"
+                        class="form-control"
+                        id="telephone"
+                        [(ngModel)]="nouveauClient.telephone"
+                        name="telephone"
+                        #telephoneCtrl="ngModel"
+                        required
+                        pattern="^(70|71|75|76|77|78)[0-9]{7}$"
+                        placeholder="771234567"
+                        maxlength="9"
+                        [class.is-invalid]="telephoneCtrl.invalid && telephoneCtrl.touched">
+                      @if (telephoneCtrl.invalid && telephoneCtrl.touched) {
+                        <div class="invalid-feedback">
+                          @if (telephoneCtrl.errors?.['required']) {
+                            Téléphone obligatoire
+                          }
+                          @if (telephoneCtrl.errors?.['pattern']) {
+                            Format invalide : 9 chiffres commençant par 70, 71, 75, 76, 77 ou 78
+                          }
+                        </div>
+                      }
+                      <small class="text-muted">Exemple : 771234567</small>
+                    </div>
+                    <button
+                      type="submit"
+                      class="btn btn-success"
+                      [disabled]="newClientForm.invalid || isLoading">
+                      <i class="bi bi-check-circle"></i> Créer le client
+                    </button>
+                  </form>
+                </div>
+              </div>
+            }
+
+            <div class="mb-3">
+              <label for="chambre" class="form-label">
+                <i class="bi bi-door-closed"></i> Chambre <span class="text-danger">*</span>
+              </label>
+              <select
+                class="form-select"
+                id="chambre"
+                [(ngModel)]="nouvelleReservation.chambreId"
+                name="chambreId"
+                #chambreCtrl="ngModel"
+                required
+                [class.is-invalid]="chambreCtrl.invalid && chambreCtrl.touched">
+                <option value="0">Sélectionner une chambre</option>
+                @for (chambre of chambres; track chambre.id) {
+                  <option [value]="chambre.id">
+                    Chambre {{ chambre.numero }} ({{ chambre.code }})
+                  </option>
+                }
+              </select>
+              @if (chambreCtrl.invalid && chambreCtrl.touched) {
+                <div class="invalid-feedback d-block">
+                  <i class="bi bi-exclamation-circle"></i> Veuillez sélectionner une chambre
+                </div>
+              }
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="dateDebut" class="form-label">
+                  <i class="bi bi-calendar-event"></i> Date de début <span class="text-danger">*</span>
+                </label>
+                <input
+                  type="date"
+                  class="form-control"
+                  id="dateDebut"
+                  [(ngModel)]="nouvelleReservation.dateDebut"
+                  name="dateDebut"
+                  #dateDebutCtrl="ngModel"
+                  required
+                  [min]="getMinDate()"
+                  [class.is-invalid]="dateDebutCtrl.invalid && dateDebutCtrl.touched">
+                @if (dateDebutCtrl.invalid && dateDebutCtrl.touched) {
+                  <div class="invalid-feedback d-block">Date de début obligatoire</div>
+                }
+              </div>
+
+              <div class="col-md-6 mb-3">
+                <label for="dateFin" class="form-label">
+                  <i class="bi bi-calendar-event"></i> Date de fin <span class="text-danger">*</span>
+                </label>
+                <input
+                  type="date"
+                  class="form-control"
+                  id="dateFin"
+                  [(ngModel)]="nouvelleReservation.dateFin"
+                  name="dateFin"
+                  #dateFinCtrl="ngModel"
+                  required
+                  [min]="getMinDateFin()"
+                  [class.is-invalid]="dateFinCtrl.invalid && dateFinCtrl.touched">
+                @if (dateFinCtrl.invalid && dateFinCtrl.touched) {
+                  <div class="invalid-feedback d-block">Date de fin obligatoire</div>
+                }
+              </div>
+            </div>
+
+            <div class="d-flex gap-2 justify-content-end mt-4">
+              <a
+                routerLink="/reservations"
+                class="btn btn-secondary">
+                <i class="bi bi-x-circle"></i> Annuler
+              </a>
+              <button
+                type="submit"
+                class="btn btn-primary"
+                [disabled]="reservationForm.invalid || isLoading">
+                @if (isLoading) {
+                  <span class="spinner-border spinner-border-sm me-2"></span>
+                }
+                <i class="bi bi-check-circle"></i> Créer la réservation
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
